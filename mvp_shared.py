@@ -148,22 +148,25 @@ def save_manifest(manifest: Manifest, path: Union[str, Path]):
     with open(path, 'w') as f:
         f.write(manifest.model_dump_json(indent=2))
 
+def _resolve_env_yaml(env_path: Union[str, Path] = "env_vars.yaml") -> Optional[Path]:
+    candidates = [
+        Path(env_path),
+        Path(__file__).parent / "env_vars.yaml",
+        Path(__file__).resolve().parent.parent.parent / "env_vars.yaml",
+        Path(__file__).resolve().parent.parent / "METMroot" / "tools" / "fmv" / "env_vars.yaml",
+    ]
+    for c in candidates:
+        if c.exists():
+            return c
+    return None
+
 def load_api_keys(env_path: Union[str, Path] = "env_vars.yaml") -> List[str]:
     """
     Loads Gemini/action keys from env_vars.yaml.
     """
-    path = Path(env_path)
-    if not path.exists():
-        # Fallback to local dir check
-        path = Path(__file__).parent / "env_vars.yaml"
-        # If not there, check CENTRAL location (tools/fmv/env_vars.yaml)
-        if not path.exists():
-             # Assumes mvp_shared.py is in tools/fmv/mvp/v0.5/
-             central_path = Path(__file__).resolve().parent.parent.parent / "env_vars.yaml"
-             if central_path.exists():
-                 path = central_path
-             else:
-                 return []
+    path = _resolve_env_yaml(env_path)
+    if not path:
+        return []
             
     try:
         with open(path, 'r') as f:
@@ -194,15 +197,9 @@ def load_text_keys(env_path: Union[str, Path] = "env_vars.yaml") -> List[str]:
     """
     Loads TEXT_KEYS_LIST for fallback.
     """
-    path = Path(env_path)
-    if not path.exists():
-        path = Path(__file__).parent / "env_vars.yaml"
-        if not path.exists():
-             central_path = Path(__file__).resolve().parent.parent.parent / "env_vars.yaml"
-             if central_path.exists():
-                 path = central_path
-             else:
-                 return []
+    path = _resolve_env_yaml(env_path)
+    if not path:
+        return []
             
     try:
         with open(path, 'r') as f:

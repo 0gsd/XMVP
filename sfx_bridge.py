@@ -31,9 +31,21 @@ class SFXGenerator:
         return
             
     def _init_backend(self):
-        """Attempts to load Stable Audio (Diffusers) first, then AudioCraft."""
-        
-        # 1. Try Stable Audio Open (Diffusers) - User Preferred
+        """Attempts to load Local Stable Audio 3.0 Medium first, then Stable Audio Open (Diffusers), then AudioCraft."""
+
+        # 0. Try Local Stable Audio 3.0 Medium (`stable_audio3_bridge.py`)
+        try:
+            from stable_audio3_bridge import get_sa3_bridge
+            sa3 = get_sa3_bridge()
+            if sa3.is_available():
+                self.backend = "stable_audio_3"
+                self.sa3 = sa3
+                logging.info("   🎵 SFX Bridge: Using Local Stable Audio 3.0 Medium (MPS).")
+                return
+        except Exception as e:
+            logging.warning(f"   ⚠️ SFX Bridge: Stable Audio 3 unavailable: {e}")
+
+        # 1. Try Stable Audio Open (Diffusers) - Fallback
         try:
             from diffusers import StableAudioPipeline
             self.backend = "stable_audio"
@@ -124,6 +136,13 @@ class SFXGenerator:
             return self._generate_dummy(duration, output_path)
 
         logging.info(f"   🎧 Generating {type.upper()}: '{prompt}' ({duration}s)...")
+
+        # --- STABLE AUDIO 3.0 MEDIUM (LOCAL MPS) ---
+        if self.backend == "stable_audio_3":
+            if self.sa3.generate(prompt, output_path, duration_sec=duration):
+                return True
+            logging.warning("   [!] Stable Audio 3 failed, falling back to Stable Audio Open...")
+            self.backend = "stable_audio"
 
         # --- AUDIOCRAFT ---
         if self.backend == "audiocraft":

@@ -82,11 +82,14 @@ MODAL_REGISTRY: Dict[Modality, Dict[str, ModelConfig]] = {
         "skyreels": ModelConfig("skyreels", BackendType.LOCAL, Modality.VIDEO, path="/Users/0gs/METMcloud/METMroot/tools/fmv/weights/skyreels-root")
     },
     Modality.SPOKEN_TTS: {
+        "gemini-3.8-flash-lite-tts": ModelConfig("gemini-3.8-flash-lite-tts", BackendType.CLOUD, Modality.SPOKEN_TTS, api_key_env="GEMINI_API_KEY"),
+        "gemini-3.8-flash-tts": ModelConfig("gemini-3.8-flash-tts", BackendType.CLOUD, Modality.SPOKEN_TTS, api_key_env="GEMINI_API_KEY"),
         "google-journey": ModelConfig("en-US-Journey-F", BackendType.CLOUD, Modality.SPOKEN_TTS, api_key_env="GOOGLE_CLOUD_ACCESS_TOKEN"),
-        "kokoro-v1": ModelConfig("kokoro-v0_19.onnx", BackendType.LOCAL, Modality.SPOKEN_TTS, path="/Users/0gs/METMcloud/METMroot/tools/fmv/weights/kokoro-root/kokoro-v0_19.onnx")
+        "kokoro-v1": ModelConfig("kokoro-v0_19.onnx", BackendType.LOCAL, Modality.SPOKEN_TTS, path="/Volumes/XMVPX/mw/kokoro-root/kokoro-v0_19.onnx")
     },
     Modality.FOLEY: {
-        "stable-audio-open": ModelConfig("stable-audio-open-1.0", BackendType.LOCAL, Modality.FOLEY, path="/Users/0gs/METMcloud/METMroot/tools/fmv/weights/stable-audio-root")
+        "stable-audio-3": ModelConfig("stable-audio-3-medium", BackendType.LOCAL, Modality.FOLEY, path=str(Path.home() / "METMcloud/METMroot/tools/stableaudio3local/stableaudio-3-weights")),
+        "stable-audio-open": ModelConfig("stable-audio-open-1.0", BackendType.LOCAL, Modality.FOLEY, path=str(Path.home() / "METMcloud/METMroot/tools/fmv/weights/stable-audio-root"))
     }
 }
 
